@@ -1,12 +1,14 @@
 # AURUM · Laboratorio independiente de simulación
 
-Esta carpeta no cambia el despliegue ni utiliza cuentas, claves, órdenes o saldos del bróker. Los resultados permanecen en el equipo. Ejecutar desde aurum con Node 24. No subir datos privados al repositorio.
+[Guía de Windows, accesos, dominios y continuidad](WINDOWS.md) · [Diagnóstico local](estado.cjs)
+
+Esta carpeta no cambia el despliegue ni utiliza cuentas, claves, órdenes o saldos del bróker. Los resultados permanecen en el equipo. Ejecutar desde aurum con Node 22.23.5 o 24. No subir datos privados al repositorio.
 
 ## Prueba local
 
 1. Ejecutar `node test.cjs` y `node history.test.mjs`.
 2. Para consultar seis índices sintéticos una vez, ejecutar `node auto.cjs --once`. Para repetir cada 35 minutos mientras esté abierto, ejecutar `node auto.cjs`. Detener con Ctrl+C. Usar una sola instancia. El proceso guarda muestras en data y un resumen por ventana en data/paper.ndjson. No sumar las pruebas manuales a este historial.
-3. Para la interfaz local ejecutar `node ecoagent.cjs`. Abrir http://127.0.0.1:8726/ en esa misma máquina. EcoAgente puede pulsar el botón «Ejecutar simulación PAPER» con identificador simulate-paper y leer paper-result. Comprobar mode PAPER y orders 0. Si falta alguna condición, detenerse. No hay rutas de compra, aprobación o autenticación. El navegador remoto no alcanza el servidor local de otro equipo.
+3. Para la interfaz local ejecutar `node ecoagent.cjs`. Abrir http://127.0.0.1:8726/ en esa misma máquina. Para la prueba de integración, localizar el botón «Ejecutar simulación PAPER» con identificador simulate-paper y leer paper-result. Comprobar mode PAPER y orders 0. Si falta alguna condición, detenerse. No hay rutas de compra, aprobación o autenticación. El navegador remoto no alcanza el servidor local de otro equipo.
 4. Para la prueba horaria histórica ejecutar `node download.cjs` y después `node lab.cjs`. Se crean Resultados.md y Operaciones.csv. El corte de descarga es fijo y la disponibilidad histórica del proveedor puede cambiar. Eliminar únicamente la caché de velas si se requiere repetir la descarga.
 5. Para revisar una copia local de la auditoría Excel con la hoja Operaciones usar Python con openpyxl y `python audit.py archivo.xlsx`. No combinar exportaciones superpuestas. El Excel debe tener una fila por operación.
 
