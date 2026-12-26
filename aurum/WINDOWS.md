@@ -85,3 +85,14 @@ En la carpeta aurum, junto a lab.cjs, diario50.cjs y los datos horarios original
 [Guía de uso y reglas congeladas](LEEME-PAPER.md). Carpeta sugerida `D:\eco-bitcoin\AURUM-ETH-PAPER`. Guardar allí Iniciar-PAPER.cmd, seguimiento.cjs, seguimiento.test.cjs y LEEME-PAPER.md. Abrir Iniciar-PAPER.cmd con Node 22.23.5 o 24. Cerrar con Ctrl+C. Solo utiliza el WebSocket público indicado arriba. No abre puertos. El historial queda en data/paper-eth-1 de esa carpeta. Estado local independiente de ChatGPT, sin automatización en la nube. La implementación probada del motor y sus pruebas están en cbe91743043cae07bf8b6e0ca0ed93bfcc0667ba.
 
 Para reproducir el contraste histórico desde la carpeta de desarrollo, ejecutar `node .\contraste.cjs` con las series privadas de enero y febrero-diciembre en data. Usa 160 inicios separados por un día, 168 días por ventana y dos niveles de costos. Las ventanas se superponen. La prueba futura observa seis bloques de 28 días. Revisar cada variante frente al efectivo, caídas, costos duplicados y consistencia entre bloques. Seis ciclos de la estrategia lenta son pocos para inferir rentabilidad futura. Ningún resultado autoriza operaciones reales.
+
+## Comparación mensual de compras y ventas
+
+Desde la carpeta aurum de esta rama con Node 22 o superior, abrir [MES30.md](MES30.md) para leer las reglas y los resultados agregados. Ejecutar en PowerShell:
+
+```powershell
+node --test .\seguimiento.test.cjs .\mes30.test.cjs
+node .\mes30.cjs
+```
+
+Termina solo o con Ctrl+C. Imprime JSON en consola, sin puertos ni órdenes. Requiere en data los archivos cryBTCUSD.json y cryETHUSD.json y sus respectivos archivos con sufijo -prev.json. Para prepararlos en una copia limpia, ejecutar desde aurum primero node download.cjs y después node enero.cjs contra wss://api.derivws.com/trading/v1/options/ws/public. Conservar los originales fuera del repositorio. El proveedor puede dejar de ofrecer el historial. Si la serie está incompleta, detener el análisis. Las pruebas unitarias funcionan sin red ni archivos históricos. Ningún cambio en el seguimiento prospectivo.
