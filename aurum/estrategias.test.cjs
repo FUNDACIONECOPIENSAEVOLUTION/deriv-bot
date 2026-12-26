@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict')
+const {compile,scenario}=require('./estrategias.cjs')
+const {start}=require('./diario50.cjs')
+const day=86400
+const a=Array.from({length:2400},(_,i)=>[start+(i-800)*3600,100+i,101+i])
+const m=compile(a)
+const sim=(r,days,c=0)=>scenario([m,m,m],0,r,start,start+days*day,c)
+assert.equal(sim(4,28).n,1)
+assert.equal(sim(4,29).n,2)
+assert.equal(sim(4,28).last,Number((50+5*(672/900)).toFixed(2)))
+assert(sim(4,28,.002).last<sim(4,28).last)
+assert.equal(sim(4,28).last,scenario([m,m,m],3,4,start,start+28*day,0).last)
+const b=a.map(([t,o,c])=>[t,3000-o,3000-c])
+assert.equal(scenario([compile(b)],0,5,start,start+28*day).last,50)
+assert.equal(scenario([compile(b)],0,5,start,start+28*day).n,0)
+a[800][2]=1
+assert.deepEqual(m.s[800],compile(a).s[800])
+const report=require('./data/estrategias.json')
+assert.equal(report.length,24)
+for(const x of report){
+ assert.equal(x.base.up+x.base.down+x.base.flat,328)
+ assert.equal(x.phases.length,28)
+ assert.deepEqual(x.windows.map(w=>w.n),[299,239])
+ assert(x.windows.every(w=>w.pos+w.loss<=w.n))
+}
+console.log('OK')
