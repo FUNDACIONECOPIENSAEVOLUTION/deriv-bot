@@ -42,3 +42,11 @@ Un puerto abierto solo confirma escucha. El historial por sí solo no acredita q
 4. La extensión ChatGPT es independiente. La lectura pública del conector no admite direcciones locales. No exponer los puertos locales a Internet. Para retomar desde otra conversación, indicar repositorio, rama, este documento y el resumen de estado. La conexión de ChatGPT a la sesión local sigue pendiente hasta una prueba de extremo a extremo.
 
 Nunca incluir en GitHub archivos .env, claves, tokens, exportaciones privadas ni el registro de transacciones.
+
+## Panel con contador y última muestra
+
+La extensión ECOAGENT Universal 0.8.1 reconoció el botón local en Chrome. Esto solo verifica la inspección del usuario. El enlace remoto con ChatGPT requiere una prueba independiente. El panel usa http://127.0.0.1:8726/status para leer el último resumen automático cada 15 segundos sin iniciar otra simulación. No publica el historial completo.
+
+En el ZIP original la frase «Acción bloqueada o en pausa» agrupaba varios motivos. El panel actualizado separa las solicitudes no autorizadas (403), una prueba en curso (409), la espera entre muestras (429), una respuesta incompleta (502) y una consulta fallida (503). El contador toma en cuenta la última ventana automática guardada y la última consulta manual del proceso actual. El proceso automático sigue siendo independiente. Evitar pruebas manuales concurrentes.
+
+Para actualizar el ZIP inicial, conservar la carpeta data y los procesos de EcoAgente. Detener solo el servidor del panel con Ctrl+C en su propia consola. Desde la carpeta de aurum guardar [esta versión de ecoagent.cjs](https://raw.githubusercontent.com/FUNDACIONECOPIENSAEVOLUTION/deriv-bot/1dd4d35e9d4b7541ee6aa9e1f213a320d494c065/aurum/ecoagent.cjs) como `panel-v2.cjs` junto a ticks.cjs. SHA-256 del archivo original descargado en formato LF, `5CA21FF972199045EA81484329C6D040695CDF9D40B544996F2983B7A3820F0A`. Ejecutar `node .\panel-v2.cjs` y recargar el puerto 8726. Para volver a la versión anterior, detener el panel y ejecutar `node .\ecoagent.cjs` del ZIP. En una copia Git de la rama actualizada usar directamente `node .\ecoagent.cjs`. Pruebas de la rama con `node panel.test.cjs`, `node test.cjs` y `node history.test.mjs`.
