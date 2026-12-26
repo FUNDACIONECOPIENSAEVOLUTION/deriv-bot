@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURUM · Cierres diarios</title><style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#081725;color:#f0f5fc;margin:3vw auto;padding:20px;max-width:1080px}h1{font-size:clamp(28px,4vw,42px);margin:8px 0}header,b{color:#6ce7cd}p,small,label{color:#b5c9d8}section,article{padding:18px;border:1px solid #30485c;background:#102438;border-radius:15px;margin:16px 0}select,button{font:inherit;color:inherit;background:#162f47;border:1px solid #4b677c;border-radius:8px;padding:7px}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#82e4cc;color:#082231}label{display:inline-block;margin:5px 14px 5px 0}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #233d54;padding:9px}td:first-child,th:first-child{text-align:left}div{overflow:auto}svg{width:100%;display:block}strong{color:#ffae9a}h2{font-size:21px;margin:4px 0}input{width:100%;accent-color:#71ddcd}summary{cursor:pointer}
+</style>
+<header>AURUM / LABORATORIO PAPER</header><h1>¿Cuántos días cerraron en positivo?</h1>
+<p>1 de febrero – 25 de diciembre de 2026 · 328 cierres en hora de Colombia. Cada fila empieza con USD 50 independientes. Conservar el efectivo sin intereses deja USD 50 y 328 días sin cambio.</p>
+<label>Costo por lado <select id="fee"><option value="0">0 %</option><option selected value=".001">0,10 %</option><option value=".002">0,20 %</option></select></label>
+<label>Dirección <select id="side"><option>Alcista y bajista</option><option>Solo alcista</option></select></label>
+<article><h2 id="title"></h2><p id="detail"></p><svg viewBox="0 0 800 170" id="chart" role="img" aria-label="Saldo diario en dólares. Línea discontinua en USD 50"></svg>
+<input type="range" min="0" max="327" value="327" id="day" aria-label="Recorrer los días"><output id="read"></output>
+</article>
+<div><table><thead><tr><th>Mercado y regla</th><th>USD finales</th><th>Positivos</th><th>Negativos</th><th>Sin cambio</th><th>Caída máx.</th></tr></thead><tbody></tbody></table></div>
+<p>Selecciona una fila para ver sus cierres. Compara el saldo con la línea de USD 50. Los saldos se redondean a centavos para clasificar el día.</p>
+<details><summary>Cómo se calculó y qué falta comprobar</summary><p>Velas horarias públicas de Deriv. La estrategia lenta compara medias de 8 y 21 cierres y mantiene 48 velas. Canal sigue la ruptura de los 20 cierres previos durante 120 velas. Entrada en la apertura siguiente. Exposición del 10 % del saldo sin apalancamiento. Se detienen nuevas entradas si la caída alcanza el 10 % al cerrar una operación. Las pérdidas pueden superar ese umbral.</p>
+<p>El saldo diario incluye la posición abierta valorada al último cierre disponible y el costo hipotético de liquidación. Durante cierres de mercado se conserva el último precio. La caída máxima de la tabla se mide entre cierres diarios. Las comparaciones desde octubre mantienen la posición previa. No se incluyen mínimos, financiación, impuestos o conversión. Los índices son referencias, no ETF. Los supuestos no reproducen una opción de Deriv. Las reglas se estudiaron sobre este historial y requieren validación futura.</p></details>
+<script>
+const data=/*DATOS*/, $=s=>document.querySelector(s),usd=v=>v.toFixed(2)
+let selected=3,rows
+function chart(){
+ const r=rows[selected],a=r.values,d=+$('#day').value,t=r.summary
+ $('#title').textContent=r.name+' · '+r.rule+' · USD '+usd(t.last)
+ $('#detail').textContent='Peor día USD '+usd(t.worst)+' · Mayor racha de pérdidas '+t.longest+' días · Cambio desde octubre USD '+usd(t.last-r.octStart)
+ const low=Math.min(...a,5000)-10,high=Math.max(...a,5000)+10,y=v=>155-140*(v-low)/(high-low),x=i=>10+780*i/327
+ $('#chart').innerHTML='<path d="M10 '+y(5000)+'h780" stroke="#b7cbde" stroke-dasharray="5 5"/><polyline points="'+a.map((v,i)=>[x(i),y(v)].join(',')).join(' ')+'" fill="none" stroke="#72e5cb" stroke-width="2"/><circle cx="'+x(d)+'" cy="'+y(a[d])+'" r="6" fill="white"/>'
+ $('#read').textContent=new Date(Date.UTC(2026,1,1+d)).toISOString().slice(0,10)+' · USD '+usd(a[d]/100)+' · Cambio del día USD '+usd((a[d]-(d?a[d-1]:5000))/100)
+}
+function draw(){
+ rows=data.filter(r=>r.cost===+$('#fee').value&&r.only===($('#side').selectedIndex===1))
+ $('tbody').innerHTML=rows.map((r,i)=>{const s=r.summary;return '<tr><td><button aria-pressed="'+(i===selected)+'" data-row="'+i+'">'+r.name+' · '+r.rule+'</button></td><td>'+usd(s.last)+'</td><td><b>'+s.up+'</b></td><td><strong>'+s.down+'</strong></td><td>'+s.flat+'</td><td>'+s.dd+' %</td></tr>'}).join('')
+ chart()
+}
+$('tbody').onclick=e=>{if(e.target.dataset.row!==undefined){selected=+e.target.dataset.row;draw()}}
+$('#day').oninput=chart;$('#fee').onchange=draw;$('#side').onchange=draw;draw()
+</script></html>
