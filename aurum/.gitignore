@@ -3,3 +3,6 @@ data/
 *.xlsx
 .env*
 Resultados.md
+
+AURUM-*.html
+robustez50.json
