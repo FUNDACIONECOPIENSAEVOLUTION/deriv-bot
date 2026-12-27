@@ -96,3 +96,18 @@ node .\mes30.cjs
 ```
 
 Termina solo o con Ctrl+C. Imprime JSON en consola, sin puertos ni órdenes. Requiere en data los archivos cryBTCUSD.json y cryETHUSD.json y sus respectivos archivos con sufijo -prev.json. Para prepararlos en una copia limpia, ejecutar desde aurum primero node download.cjs y después node enero.cjs contra wss://api.derivws.com/trading/v1/options/ws/public. Conservar los originales fuera del repositorio. El proveedor puede dejar de ofrecer el historial. Si la serie está incompleta, detener el análisis. Las pruebas unitarias funcionan sin red ni archivos históricos. Ningún cambio en el seguimiento prospectivo.
+
+## Laboratorio local por bloques de 28 días
+
+Desde aurum con Node 24, seguimiento.cjs del commit cbe91743043cae07bf8b6e0ca0ed93bfcc0667ba y los archivos locales data/cryETHUSD.json y data/cryBTCUSD.json de download.cjs, ejecutar en PowerShell
+
+```powershell
+node --test bloques28.test.cjs
+node bloques28.cjs
+```
+
+Solo lee archivos locales y escribe JSON por consola. Termina automáticamente o con Ctrl+C. No usa cuentas, puertos ni servicios adicionales. Conservar el JSON en privado. Si faltan velas, detener la evaluación. Las pruebas sintéticas no requieren archivos de mercado.
+
+Lote fijo B28-20261227. Clave única de escenario por activo y secuencia ordenada de siete bloques de 96 horas, con reemplazo dentro de cada trayectoria. Se usan las mismas secuencias para ambos mercados. Semilla 20261227. Los costos por lado de 0,10 %, 0,20 % y 0,25 % (doble más 0,05 % de deslizamiento supuesto) se comparan sobre cada trayectoria una sola vez. No sumar repeticiones, variantes de costos ni controles históricos al total. Para lotes posteriores excluir las claves ya generadas. No representa observaciones independientes.
+
+El conjunto de 54 bloques por activo termina antes del 1 de octubre de 2026 a las 20 UTC. Cada bloque se escala por el cierre anterior. El historial inicial de 673 horas permanece fijo, por lo que el Monte Carlo solo contrasta la dirección inicial de 28 días. La simulación verifica una muestra contra el motor original. El control histórico usa ambos modelos con reinicios independientes de USD 50 en tres ventanas consecutivas de 28 días desde ese corte. La separación temporal afecta al muestreo. El historial ya fue examinado en otros análisis y no equivale a validación prospectiva. No aplicar a índices con cierres de sesión sin un calendario validado.
