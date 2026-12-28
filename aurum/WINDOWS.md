@@ -111,3 +111,16 @@ Solo lee archivos locales y escribe JSON por consola. Termina automáticamente o
 Lote fijo B28-20261227. Clave única de escenario por activo y secuencia ordenada de siete bloques de 96 horas, con reemplazo dentro de cada trayectoria. Se usan las mismas secuencias para ambos mercados. Semilla 20261227. Los costos por lado de 0,10 %, 0,20 % y 0,25 % (doble más 0,05 % de deslizamiento supuesto) se comparan sobre cada trayectoria una sola vez. No sumar repeticiones, variantes de costos ni controles históricos al total. Para lotes posteriores excluir las claves ya generadas. No representa observaciones independientes.
 
 El conjunto de 54 bloques por activo termina antes del 1 de octubre de 2026 a las 20 UTC. Cada bloque se escala por el cierre anterior. El historial inicial de 673 horas permanece fijo, por lo que el Monte Carlo solo contrasta la dirección inicial de 28 días. La simulación verifica una muestra contra el motor original. El control histórico usa ambos modelos con reinicios independientes de USD 50 en tres ventanas consecutivas de 28 días desde ese corte. La separación temporal afecta al muestreo. El historial ya fue examinado en otros análisis y no equivale a validación prospectiva. No aplicar a índices con cierres de sesión sin un calendario validado.
+
+## Contraste de compras y ventas en corto
+
+En la misma carpeta aurum con Node 24 y los archivos locales del laboratorio por bloques, ejecutar en PowerShell
+
+```powershell
+node --test direcciones28.test.cjs
+node direcciones28.cjs
+```
+
+Finaliza solo o con Ctrl+C. Sin red ni puertos. La consola imprime un JSON privado. No añadirlo al repositorio. Reutiliza B28-20261227 sin aumentar el contador. Cada trayectoria se compara por separado en ambos sentidos con USD 50 virtuales por variante. Únicamente en la copia sintética se sustituye el primer cierre de calentamiento para imponer la dirección de entrada. Se conservan todos los precios del periodo evaluado. Las direcciones forzadas no estiman el resultado condicionado a una señal real. Los costos por lado incluyen una variante de 0,25 % con deslizamiento supuesto. No se modelan financiación ni disponibilidad del préstamo.
+
+El contraste histórico deja las señales intactas. Compara la regla de 28 días con permanecer en efectivo ante señal bajista. Usa siete ventanas antes del corte de octubre y tres posteriores, sin solapamiento de las ventanas de evaluación y con reinicio de saldo. Los activos comparten fechas. No sumar saldos ni interpretar los ciclos como evidencia independiente. No altera el seguimiento prospectivo.
