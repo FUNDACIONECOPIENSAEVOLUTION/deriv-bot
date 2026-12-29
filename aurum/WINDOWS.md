@@ -124,3 +124,16 @@ node direcciones28.cjs
 Finaliza solo o con Ctrl+C. Sin red ni puertos. La consola imprime un JSON privado. No añadirlo al repositorio. Reutiliza B28-20261227 sin aumentar el contador. Cada trayectoria se compara por separado en ambos sentidos con USD 50 virtuales por variante. Únicamente en la copia sintética se sustituye el primer cierre de calentamiento para imponer la dirección de entrada. Se conservan todos los precios del periodo evaluado. Las direcciones forzadas no estiman el resultado condicionado a una señal real. Los costos por lado incluyen una variante de 0,25 % con deslizamiento supuesto. No se modelan financiación ni disponibilidad del préstamo.
 
 El contraste histórico deja las señales intactas. Compara la regla de 28 días con permanecer en efectivo ante señal bajista. Usa siete ventanas antes del corte de octubre y tres posteriores, sin solapamiento de las ventanas de evaluación y con reinicio de saldo. Los activos comparten fechas. No sumar saldos ni interpretar los ciclos como evidencia independiente. No altera el seguimiento prospectivo.
+
+## Comparación intradía en sesiones comunes
+
+Desde aurum con Node 24 y data/OTC_NDX.json, data/cryETHUSD.json y data/cryBTCUSD.json de download.cjs, ejecutar en PowerShell
+
+```powershell
+node --test sesiones.test.cjs
+node sesiones.cjs
+```
+
+Solo lectura local. El JSON de consola es privado. Sin puertos, termina solo o con Ctrl+C. Los horarios de referencia se consultan mediante trading_times de OTC_NDX en wss://api.derivws.com/trading/v1/options/ws/public. La validación se limita a la franja elegida. No certifica sesiones enteras ni rellena datos. Se excluye cada día hábil sin las cinco velas horarias de 12 a 16 UTC en todos los activos. Se rechazan duplicados y desfases dentro de esa franja.
+
+Del 26 de enero al 24 de diciembre de 2026, señal por el movimiento desde la apertura de las 12 al cierre de la vela de las 13 UTC. Entrada en la apertura de las 14 y salida en la de las 16. Exposición del 10 % del saldo. Cada mercado y costo parte de USD 50 virtuales y se reinicia el 1 de octubre. Costos por lado de 0 %, 0,10 %, 0,20 % y 0,25 % con deslizamiento supuesto en el último caso. La caída se observa al final de cada operación. El segundo tramo es un contraste cronológico retrospectivo sobre fechas ya examinadas. Ningún escenario adicional de Monte Carlo ni cambios en PAPER-ETH-1.
