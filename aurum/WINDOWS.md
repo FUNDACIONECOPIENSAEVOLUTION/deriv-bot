@@ -137,3 +137,16 @@ node sesiones.cjs
 Solo lectura local. El JSON de consola es privado. Sin puertos, termina solo o con Ctrl+C. Los horarios de referencia se consultan mediante trading_times de OTC_NDX en wss://api.derivws.com/trading/v1/options/ws/public. La validación se limita a la franja elegida. No certifica sesiones enteras ni rellena datos. Se excluye cada día hábil sin las cinco velas horarias de 12 a 16 UTC en todos los activos. Se rechazan duplicados y desfases dentro de esa franja.
 
 Del 26 de enero al 24 de diciembre de 2026, señal por el movimiento desde la apertura de las 12 al cierre de la vela de las 13 UTC. Entrada en la apertura de las 14 y salida en la de las 16. Exposición del 10 % del saldo. Cada mercado y costo parte de USD 50 virtuales y se reinicia el 1 de octubre. Costos por lado de 0 %, 0,10 %, 0,20 % y 0,25 % con deslizamiento supuesto en el último caso. La caída se observa al final de cada operación. El segundo tramo es un contraste cronológico retrospectivo sobre fechas ya examinadas. Ningún escenario adicional de Monte Carlo ni cambios en PAPER-ETH-1.
+
+## Filtro de movimiento previo de 20 sesiones
+
+Desde aurum con Node 24, sesiones.cjs y los mismos tres archivos de datos locales de la comparación intradía, ejecutar en PowerShell
+
+```powershell
+node --test filtro20.test.cjs
+node filtro20.cjs
+```
+
+Solo lectura local. Termina solo o con Ctrl+C. Sin puertos ni acceso a cuentas. Conservar el JSON en privado. Se exige que el cambio absoluto relativo entre la apertura de las 12 y el cierre de la vela de las 13 UTC supere tanto 0,40 % como el percentil 75 de las 20 sesiones comunes anteriores (valor 15 en orden ascendente). Es una medida de movimiento previo, sin estimar directamente la ganancia esperada. La selección de fechas se mantiene igual al variar el costo.
+
+Los primeros 20 días sirven de historial. El capital se reinicia en USD 50 al cambiar de tramo el 1 de octubre de 2026 y se conserva el historial anterior para decidir. La comparación con los desplazamientos circulares del filtro mantiene la misma frecuencia y es solo descriptiva. El control withoutBest omite una vez la mayor ganancia de cada tramo. No modifica el protocolo fijo ni agrega trayectorias sintéticas. Las fechas ya se examinaron en otros experimentos y requieren validación con datos posteriores.
