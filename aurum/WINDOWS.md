@@ -150,3 +150,16 @@ node filtro20.cjs
 Solo lectura local. Termina solo o con Ctrl+C. Sin puertos ni acceso a cuentas. Conservar el JSON en privado. Se exige que el cambio absoluto relativo entre la apertura de las 12 y el cierre de la vela de las 13 UTC supere tanto 0,40 % como el percentil 75 de las 20 sesiones comunes anteriores (valor 15 en orden ascendente). Es una medida de movimiento previo, sin estimar directamente la ganancia esperada. La selección de fechas se mantiene igual al variar el costo.
 
 Los primeros 20 días sirven de historial. El capital se reinicia en USD 50 al cambiar de tramo el 1 de octubre de 2026 y se conserva el historial anterior para decidir. La comparación con los desplazamientos circulares del filtro mantiene la misma frecuencia y es solo descriptiva. El control withoutBest omite una vez la mayor ganancia de cada tramo. No modifica el protocolo fijo ni agrega trayectorias sintéticas. Las fechas ya se examinaron en otros experimentos y requieren validación con datos posteriores.
+
+## Tendencia y movimiento de 20 sesiones
+
+Desde aurum con Node 24, sesiones.cjs, filtro20.cjs y los tres archivos locales de la comparación intradía, ejecutar en PowerShell
+
+```powershell
+node --test tendencia20.test.cjs
+node tendencia20.cjs
+```
+
+Lectura local sin puertos ni cuentas. Termina solo o con Ctrl+C. Mantener el JSON en privado. Cada par de resultados compara el filtro de movimiento original y la variante que además exige que el impulso coincida con la dirección del último precio de apertura de las 16 UTC respecto a la media de las 20 aperturas de las 16 UTC anteriores al día actual. Se excluyen las primeras 20 sesiones. Los tramos anterior y posterior al 1 de octubre y los meses se calculan por separado desde USD 50. Febrero y diciembre son parciales. No sumar los saldos.
+
+La comparación exige 60 sesiones finales comunes. Se remuestrean con reemplazo 12 bloques de cinco sesiones de rendimientos de ambas variantes en paralelo, 5.000 veces con semilla 20261231. El campo spread muestra los percentiles empíricos 2,5 y 97,5 de la diferencia de saldos (variante menos filtro original). Es un control descriptivo sobre fechas ya examinadas, sin generar nuevas trayectorias de mercado ni recalcular señales en las uniones de bloques. No altera PAPER-ETH-1.
