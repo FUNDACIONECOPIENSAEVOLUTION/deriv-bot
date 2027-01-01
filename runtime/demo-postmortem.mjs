@@ -3,6 +3,8 @@
  * This module summarizes recorded DEMO settlements with independent verification labels, never predicts future returns,
  * never changes strategy parameters, and never grants permission to trade real money.
  */
+// Missing amounts and timestamps must never silently become zero.
+const numeric=v=>typeof v==='number'||(typeof v==='string'&&v.trim()!=='')?Number(v):NaN;
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 function wilsonLower(success,n,z=1.96){
   if(!n)return null;
@@ -22,7 +24,11 @@ function metrics(rows,start=1000){
     if(p>0){wins++;grossWin+=p;}else if(p<0){losses++;grossLoss-=p;}else flats++;
   }
   const n=rows.length;
+  const avgWin=wins?grossWin/wins:null,avgLoss=losses?grossLoss/losses:null;
+  const breakEven=avgWin&&avgLoss?avgLoss/(avgWin+avgLoss):null;
   return {n,wins,losses,flats,netPnlCents:total,
+    averageWinCents:avgWin,averageLossCents:avgLoss,
+    breakEvenExcludingFlatsPct:breakEven===null?null:Math.round(breakEven*10000)/100,
     winRatePct:n?Math.round(wins/n*10000)/100:null,
     winRateLower95Pct:n?Math.round(wilsonLower(wins,n)*10000)/100:null,
     expectancyCents:mean(net),maxDrawdownCents:maxDrawdown,
@@ -46,10 +52,10 @@ export function analyzeBrokerDemoHistory(rows,{startingAllocationCents=1000}={})
   if(!Array.isArray(rows)||rows.length>10000||!Number.isSafeInteger(startingAllocationCents)
     ||startingAllocationCents<=0)throw Error('EVALUATION_INPUT_INVALID');
   const settled=rows.filter(r=>r?.state==='SETTLED').map(r=>({
-    id:Number(r.contractId),createdAt:Number(r.createdAt),pnlCents:Number(r.pnlCents),
+    id:numeric(r.contractId),createdAt:numeric(r.createdAt),pnlCents:numeric(r.pnlCents),
     decision:r.decision&&typeof r.decision==='object'?r.decision:null,
-    entrySpot:Number.isFinite(Number(r.entrySpot))&&r.entrySpot!==null?Number(r.entrySpot):null,
-    exitSpot:Number.isFinite(Number(r.exitSpot))&&r.exitSpot!==null?Number(r.exitSpot):null,
+    entrySpot:Number.isFinite(numeric(r.entrySpot))&&r.entrySpot!==null?numeric(r.entrySpot):null,
+    exitSpot:Number.isFinite(numeric(r.exitSpot))&&r.exitSpot!==null?numeric(r.exitSpot):null,
   }));
   if(settled.some(r=>!Number.isSafeInteger(r.id)||r.id<=0||!Number.isSafeInteger(r.createdAt)
     ||!Number.isSafeInteger(r.pnlCents)))throw Error('EVALUATION_TRADE_INVALID');
@@ -80,6 +86,13 @@ export function analyzeBrokerDemoHistory(rows,{startingAllocationCents=1000}={})
     byRsi:groupOutcomes(settled,rsiBand),
     byVolatility:groupOutcomes(settled,volBand),
     losingContractsReasons:lossReasons,
+    evidence:{
+      scope:'DESCRIPTIVE_ONLY',
+      holdoutNetPositive:holdoutMetrics.n?holdoutMetrics.netPnlCents>0:null,
+      holdoutLower95Above70:holdoutMetrics.n>=100&&wilsonLower(holdoutMetrics.wins,holdoutMetrics.n)>0.7,
+      profitableBothPeriods:train.length>0&&holdout.length>0&&metrics(train).netPnlCents>0&&holdoutMetrics.netPnlCents>0,
+      grantsTradingPermission:false
+    },
     sampleSufficientForExploration:overall.n>=100,
     holdoutSampleSufficient:holdoutMetrics.n>=100,
     tradeRealAutomatically:false,
