@@ -163,3 +163,16 @@ node tendencia20.cjs
 Lectura local sin puertos ni cuentas. Termina solo o con Ctrl+C. Mantener el JSON en privado. Cada par de resultados compara el filtro de movimiento original y la variante que además exige que el impulso coincida con la dirección del último precio de apertura de las 16 UTC respecto a la media de las 20 aperturas de las 16 UTC anteriores al día actual. Se excluyen las primeras 20 sesiones. Los tramos anterior y posterior al 1 de octubre y los meses se calculan por separado desde USD 50. Febrero y diciembre son parciales. No sumar los saldos.
 
 La comparación exige 60 sesiones finales comunes. Se remuestrean con reemplazo 12 bloques de cinco sesiones de rendimientos de ambas variantes en paralelo, 5.000 veces con semilla 20261231. El campo spread muestra los percentiles empíricos 2,5 y 97,5 de la diferencia de saldos (variante menos filtro original). Es un control descriptivo sobre fechas ya examinadas, sin generar nuevas trayectorias de mercado ni recalcular señales en las uniones de bloques. No altera PAPER-ETH-1.
+
+## Salidas anticipadas de 28 días
+
+Desde aurum con Node 24, seguimiento.cjs del protocolo fijo, bloques28.cjs y los archivos locales data/cryETHUSD.json y data/cryBTCUSD.json de download.cjs, ejecutar en PowerShell
+
+```powershell
+node --test salida28.test.cjs
+node salida28.cjs
+```
+
+Solo lectura local. Sin puertos ni cuentas. Termina solo o con Ctrl+C. Mantener el JSON privado. Cada par presenta primero la referencia y después la salida anticipada. La variante parte de USD 50 virtuales. Conserva los límites originales y añade salida en la siguiente apertura horaria tras perder USD 0,25 o retroceder USD 0,125 desde un máximo con al menos USD 0,25 de ganancia neta. Sin reentrada en el ciclo. Los saltos pueden superar los umbrales. Costos por lado de 0,10 %, 0,20 % y 0,25 % con deslizamiento supuesto en el último caso. Pueden cambiar el momento de activación.
+
+Reutiliza las trayectorias B28 de semilla 20261227, con señal inicial alcista para ambos activos. No incrementar el contador. p05 representa el percentil 5 del saldo final. Se contrastan además siete ciclos históricos previos y tres desde el 1 de octubre de 2026, con reinicio por ciclo. Son fechas ya examinadas. No cambia PAPER-ETH-1.
